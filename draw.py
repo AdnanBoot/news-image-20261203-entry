@@ -200,11 +200,11 @@ def render(out_path: str | Path = "entry.png") -> None:
 
     # 3. 2x3 Grid of Panels
     grid_top = 144
-    footer_top = 892
+    footer_top = 934
     col_gap = 16
     row_gap = 12
     panel_w = (content_w - col_gap) // 2
-    panel_h = (footer_top - grid_top - 10 - 2 * row_gap) // 3  # ~242px
+    panel_h = (footer_top - grid_top - 10 - 2 * row_gap) // 3  # ~252px
 
     for idx, panel in enumerate(PANELS):
         col = idx % 2
@@ -244,9 +244,9 @@ def render(out_path: str | Path = "entry.png") -> None:
 
         cur_y += 6
 
-        # Body (use slightly tighter font if lead story needs 7+ lines to avoid overflow)
+        # Body (uniform 15px across all panels; fall back to 14px only if needed)
         body_font = f_body
-        body_lh = 19
+        body_lh = 20
         body_lines = wrap_text(draw, panel["body"], body_font, inner_w)
         avail_h = (py + panel_h - 10) - cur_y
         if len(body_lines) * body_lh > avail_h:
@@ -261,7 +261,7 @@ def render(out_path: str | Path = "entry.png") -> None:
 
     # 4. Footer one-liner strips
     draw.line([(margin_x, footer_top), (WIDTH - margin_x, footer_top)], fill=INK_NAVY, width=2)
-    fy = footer_top + 8
+    fy = footer_top + 10
     for kicker, body in FOOTER_ITEMS:
         prefix = f"{kicker} — "
         pw = draw.textlength(prefix, font=f_footer_kicker)
@@ -282,12 +282,12 @@ def render(out_path: str | Path = "entry.png") -> None:
 
         draw.text((margin_x, fy), prefix, font=f_footer_kicker, fill=TEAL)
         draw.text((margin_x + pw, fy), " ".join(first_line_words), font=f_footer_body, fill=INK_BODY)
-        fy += 16
+        fy += 18
         if rest_words:
             for extra_line in wrap_text(draw, " ".join(rest_words), f_footer_body, content_w):
                 draw.text((margin_x, fy), extra_line, font=f_footer_body, fill=INK_BODY)
-                fy += 16
-        fy += 4
+                fy += 18
+        fy += 5
 
     img.save(out_path, format="PNG", optimize=True)
 
